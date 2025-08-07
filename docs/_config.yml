@@ -1,0 +1,20 @@
+theme: jekyll-theme-cayman
+title: Real-Time Chat Application
+description: A modern, real-time chat application built with Node.js, Express, and Socket.IO
+url: "https://prathameshsonje964.github.io"
+baseurl: "/chat"
+
+# Build settings
+markdown: kramdown
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+
+# Exclude from processing
+exclude:
+  - node_modules
+  - package.json
+  - package-lock.json
+  - server.js
+  - README.md
+  - .gitignore 

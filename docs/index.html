@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Chat App - Demo</title>
+    <link rel="stylesheet" href="../public/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .demo-notice {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 1px solid #4a4a5a;
+        }
+        .demo-notice h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.2rem;
+        }
+        .demo-notice p {
+            margin: 0;
+            opacity: 0.9;
+        }
+        .demo-notice a {
+            color: #ffd700;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .demo-notice a:hover {
+            text-decoration: underline;
+        }
+        .demo-chat {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .demo-chat .btn {
+            pointer-events: none;
+        }
+        .demo-chat input {
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Demo Notice -->
+        <div class="demo-notice">
+            <h3><i class="fas fa-info-circle"></i> Demo Mode</h3>
+            <p>This is a static demo of the chat interface. For the full real-time experience, 
+            <a href="https://github.com/PrathameshSonje964/chat" target="_blank">download and run the application locally</a>.</p>
+        </div>
+
+        <!-- Login Screen -->
+        <div id="login-screen" class="login-screen">
+            <div class="login-box">
+                <h1><i class="fas fa-comments"></i> Chat App</h1>
+                <p>Enter your username to start chatting</p>
+                <div class="input-group">
+                    <input type="text" id="username-input" placeholder="Enter your username" maxlength="20" value="Demo User">
+                    <button id="join-btn" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Join Chat
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Screen -->
+        <div id="chat-screen" class="chat-screen">
+            <!-- Header -->
+            <div class="chat-header">
+                <div class="header-left">
+                    <h2><i class="fas fa-comments"></i> Chat Room</h2>
+                    <span id="user-count" class="user-count">3 users online</span>
+                </div>
+                <div class="header-right">
+                    <span id="current-user" class="current-user">Logged in as: Demo User</span>
+                    <button id="theme-toggle" class="btn btn-secondary" title="Toggle Theme">
+                        <i class="fas fa-palette"></i>
+                    </button>
+                    <button id="leave-btn" class="btn btn-danger">
+                        <i class="fas fa-sign-out-alt"></i> Leave
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Chat Area -->
+            <div class="chat-main">
+                <!-- Users Sidebar -->
+                <div class="users-sidebar">
+                    <h3><i class="fas fa-users"></i> Online Users</h3>
+                    <div id="users-list" class="users-list">
+                        <div class="user-item">Demo User</div>
+                        <div class="user-item">Alice</div>
+                        <div class="user-item">Bob</div>
+                    </div>
+                </div>
+
+                <!-- Messages Area -->
+                <div class="messages-area">
+                    <div id="messages-container" class="messages-container">
+                        <!-- Demo Messages -->
+                        <div class="message other">
+                            <div class="message-header">
+                                <span class="message-username">Alice</span>
+                                <span class="message-time">2:30 PM</span>
+                            </div>
+                            <div class="message-content">Hey everyone! 👋</div>
+                        </div>
+                        
+                        <div class="message own">
+                            <div class="message-header">
+                                <span class="message-username">Demo User</span>
+                                <span class="message-time">2:31 PM</span>
+                            </div>
+                            <div class="message-content">Hello Alice! How are you doing?</div>
+                        </div>
+                        
+                        <div class="message other">
+                            <div class="message-header">
+                                <span class="message-username">Bob</span>
+                                <span class="message-time">2:32 PM</span>
+                            </div>
+                            <div class="message-content">Hi there! This chat app looks great! 🚀</div>
+                        </div>
+                        
+                        <div class="system-message">
+                            Bob joined the chat
+                        </div>
+                        
+                        <div class="message own">
+                            <div class="message-header">
+                                <span class="message-username">Demo User</span>
+                                <span class="message-time">2:33 PM</span>
+                            </div>
+                            <div class="message-content">Thanks Bob! It's built with Node.js and Socket.IO for real-time communication.</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Typing Indicator -->
+                    <div id="typing-indicator" class="typing-indicator">
+                        <i class="fas fa-circle"></i>
+                        <i class="fas fa-circle"></i>
+                        <i class="fas fa-circle"></i>
+                        <span id="typing-text">Alice is typing...</span>
+                    </div>
+
+                    <!-- Message Input -->
+                    <div class="message-input-container">
+                        <div class="input-group">
+                            <input type="file" id="file-input" accept="image/*" style="display: none;">
+                            <button id="file-btn" class="btn btn-secondary" title="Share Image">
+                                <i class="fas fa-image"></i>
+                            </button>
+                            <input type="text" id="message-input" placeholder="Type your message..." maxlength="500" value="This is a demo message...">
+                            <button id="send-btn" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Demo functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show chat screen by default for demo
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('chat-screen').classList.remove('hidden');
+            
+            // Add demo class to make it non-interactive
+            document.getElementById('chat-screen').classList.add('demo-chat');
+            
+            // Theme toggle demo
+            const themeToggle = document.getElementById('theme-toggle');
+            themeToggle.addEventListener('click', function() {
+                document.body.classList.toggle('light-theme');
+                if (document.body.classList.contains('light-theme')) {
+                    themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                    themeToggle.title = 'Switch to Dark Theme';
+                } else {
+                    themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                    themeToggle.title = 'Switch to Light Theme';
+                }
+            });
+            
+            // Join button demo
+            document.getElementById('join-btn').addEventListener('click', function() {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('chat-screen').classList.remove('hidden');
+                document.getElementById('current-user').textContent = 'Logged in as: ' + document.getElementById('username-input').value;
+            });
+            
+            // Leave button demo
+            document.getElementById('leave-btn').addEventListener('click', function() {
+                document.getElementById('chat-screen').classList.add('hidden');
+                document.getElementById('login-screen').classList.remove('hidden');
+            });
+        });
+    </script>
+</body>
+</html> 
